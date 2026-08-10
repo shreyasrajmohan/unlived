@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* matte palette — desaturated, soft on the eyes */
+    --ink: 28 24 22;        /* near-black with warmth */
+    --bone: 244 240 232;     /* warm off-white */
+    --clay: 214 198 178;     /* soft beige */
+    --moss: 134 145 116;     /* muted green */
+    --rust: 176 88 56;       /* burnt sienna accent */
+    --dust: 188 174 156;     /* warm gray */
+    --muted: 124 112 100;    /* low-contrast text */
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: rgb(var(--bone));
+    color: rgb(var(--ink));
+    font-family: var(--font-serif);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    /* horizontal scroll only — wheel events are translated to scrollLeft */
+    cursor: none;
+  }
+
+  /* hide the system cursor on pointer-capable devices */
+  @media (pointer: coarse) {
+    body { cursor: auto; }
+    .cursor-glyph { display: none; }
+  }
+
+  ::selection {
+    background: rgb(var(--ink) / 0.9);
+    color: rgb(var(--bone));
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    text-transform: lowercase;
+    letter-spacing: -0.03em;
+    font-weight: 300;
+  }
+
+  button, a {
+    text-transform: lowercase;
+  }
+
+  /* allow exceptions for elements that need capitalization */
+  .caps {
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+    font-size: 0.7rem;
+  }
+
+  /* horizontal scroll container */
+  .h-track {
+    display: flex;
+    height: 100vh;
+    width: max-content;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .h-track::-webkit-scrollbar { display: none; }
+
+  .h-panel {
+    flex: 0 0 auto;
+    height: 100vh;
+    scroll-snap-align: start;
+  }
+
+  /* vertical sections inside a horizontal panel */
+  .v-scroll {
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full bg-transparent border-b border-ink/30 focus:border-ink transition-colors
+           py-3 px-1 text-base font-serif placeholder:text-ink/40
+           focus:outline-none;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3
+           font-mono text-xs tracking-widest lowercase
+           border border-ink/30 hover:bg-ink hover:text-bone
+           transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .btn-solid {
+    @apply bg-ink text-bone border-ink hover:bg-rust hover:border-rust;
+  }
+
+  .btn-ghost {
+    @apply border-transparent hover:border-ink/30;
+  }
+
+  .link-underline {
+    @apply relative inline-block;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s cubic-bezier(0.7, 0, 0.3, 1);
+  }
+  .link-underline:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+}
