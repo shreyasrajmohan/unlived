@@ -30,6 +30,16 @@ export default function AboutPage() {
             we don't believe in streaks, badges, or "social" features. we believe in matte colors, a small custom cursor, and a list that grows with you.
           </p>
         </div>
+        <figure className="mt-12 rounded-sm overflow-hidden border border-ink/10">
+          <img
+            src="/og/default.svg"
+            alt="preview of the unlived landing page in a quiet matte interface"
+            className="w-full h-auto"
+          />
+          <figcaption className="text-xs opacity-50 p-4">
+            a simple screenshot preview of unlived's landing experience.
+          </figcaption>
+        </figure>
 
         <section id="contact" className="mt-16 pt-12 border-t border-ink/10">
           <p className="caps opacity-60 mb-4">get in touch</p>

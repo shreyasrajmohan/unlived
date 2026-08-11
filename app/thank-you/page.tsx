@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 
 export const metadata = {
   title: "you're in",
@@ -10,6 +11,7 @@ export default function ThankYouPage() {
   return (
     <main className="h-screen w-screen flex items-center justify-center px-8">
       <div className="max-w-xl text-center">
+        <Breadcrumbs items={[{ label: "home", href: "/" }, { label: "you're in" }]} />
         <p className="caps opacity-60 mb-4">welcome</p>
         <h1 className="text-5xl md:text-7xl font-light leading-tight text-balance">
           you're in.

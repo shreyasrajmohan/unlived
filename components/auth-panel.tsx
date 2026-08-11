@@ -72,7 +72,7 @@ export function AuthPanel() {
         setError(data.error ?? "could not create account");
         return;
       }
-      router.push(data.redirect ?? "/dashboard?welcome=1");
+      router.push(data.redirect ?? "/thank-you");
       router.refresh();
     });
   }

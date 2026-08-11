@@ -45,7 +45,7 @@ export function LandingTrack() {
       </Panel>
 
       {/* panel 2 — about */}
-      <Panel className="w-[100vw]">
+      <Panel id="about" className="w-[100vw]">
         <AboutPanel />
       </Panel>
 
@@ -80,12 +80,15 @@ export function LandingTrack() {
 function Panel({
   children,
   className = "",
+  id,
 }: {
   children: React.ReactNode;
   className?: string;
+  id?: string;
 }) {
   return (
     <section
+      id={id}
       className={`h-panel relative flex items-center justify-center px-8 md:px-20 ${className}`}
     >
       <div className="w-full max-w-3xl">{children}</div>
@@ -106,13 +109,21 @@ function Hero() {
       <p className="mt-10 max-w-md text-lg opacity-70 text-pretty">
         unlived is a private home for your bucket lists — minimal, matte, and made for one.
       </p>
-      <div className="mt-12 flex gap-4 items-center">
+      <div className="mt-12 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
         <Link href="/login?mode=signup" className="btn btn-solid">
           start your first list
         </Link>
-        <Link href="#about" className="btn btn-ghost link-underline">
-          why
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="#about" className="btn btn-ghost link-underline">
+            why
+          </Link>
+          <Link href="/case-studies" className="btn btn-ghost link-underline">
+            case studies
+          </Link>
+          <Link href="/faqs" className="btn btn-ghost link-underline">
+            faqs
+          </Link>
+        </div>
       </div>
       <p className="absolute bottom-6 left-1/2 -translate-x-1/2 caps opacity-40">
         scroll →
