@@ -4,6 +4,7 @@ import "./globals.css";
 import { Cursor } from "@/components/cursor";
 import { SiteHeader } from "@/components/site-header";
 import { StickyMobileCta } from "@/components/sticky-mobile-cta";
+import ThemeToggle from "@/components/theme-toggle";
 import { Ga4 } from "@/components/ga4";
 import { LocalSchema } from "@/components/local-schema";
 import { site } from "@/lib/site";
@@ -74,10 +75,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${serif.variable} ${mono.variable} ${sans.variable}`}>
       <body>
+        {/* inline script applies saved theme before hydration to avoid flash */}
+        <script dangerouslySetInnerHTML={{ __html: `(() => {
+          try {
+            const t = localStorage.getItem('theme');
+            if (t === 'dark') document.documentElement.classList.add('dark');
+            else if (t === 'light') document.documentElement.classList.remove('dark');
+            else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+          } catch (e) {}
+        })()` }} />
         <Cursor />
         <SiteHeader />
         {children}
         <StickyMobileCta />
+        <ThemeToggle />
         <Ga4 />
         <LocalSchema />
       </body>

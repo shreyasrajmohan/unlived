@@ -19,6 +19,9 @@ export async function SiteHeader() {
               <Link href="/dashboard" className="link-underline">
                 dashboard
               </Link>
+              <Link href="/settings" className="link-underline">
+                settings
+              </Link>
               <LogoutButton />
             </>
           ) : (

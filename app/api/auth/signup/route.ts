@@ -7,6 +7,7 @@ import { hashPassword } from "@/lib/db";
 import { checkEmail, checkUsername } from "@/lib/email-allowlist";
 import { checkPassword } from "@/lib/password";
 import { startSession } from "@/lib/session";
+import { databaseUnavailable, isDatabaseConnectionError } from "@/lib/api-errors";
 
 const schema = z.object({
   username: z.string().min(1),
@@ -41,28 +42,33 @@ export async function POST(req: Request) {
     );
   }
 
-  const exists = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(or(eq(users.username, username.toLowerCase()), eq(users.email, email.toLowerCase())))
-    .limit(1);
-  if (exists.length) {
-    return NextResponse.json(
-      { error: "username or email is already in use" },
-      { status: 409 }
-    );
+  try {
+    const exists = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(or(eq(users.username, username.toLowerCase()), eq(users.email, email.toLowerCase())))
+      .limit(1);
+    if (exists.length) {
+      return NextResponse.json(
+        { error: "username or email is already in use" },
+        { status: 409 }
+      );
+    }
+
+    const passwordHash = await hashPassword(password);
+    const [row] = await db
+      .insert(users)
+      .values({
+        username: username.toLowerCase(),
+        email: email.toLowerCase(),
+        passwordHash,
+      })
+      .returning({ id: users.id });
+
+    await startSession(row.id);
+    return NextResponse.json({ ok: true, redirect: "/dashboard?welcome=1" });
+  } catch (error) {
+    if (isDatabaseConnectionError(error)) return databaseUnavailable();
+    throw error;
   }
-
-  const passwordHash = await hashPassword(password);
-  const [row] = await db
-    .insert(users)
-    .values({
-      username: username.toLowerCase(),
-      email: email.toLowerCase(),
-      passwordHash,
-    })
-    .returning({ id: users.id });
-
-  await startSession(row.id);
-  return NextResponse.json({ ok: true, redirect: "/dashboard?welcome=1" });
 }

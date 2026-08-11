@@ -52,10 +52,24 @@ export async function sendPasswordReset({ to, username, resetUrl }: ResetParams)
     return { delivered: false, mode: "console" as const };
   }
 
-  const transport = nodemailer.createTransport({
-    service: "gmail",
-    auth: { user, pass },
-  });
+  // If generic SMTP settings are provided prefer those (works with SendGrid/Mailgun/Postmark SMTP)
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpPort = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : undefined;
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+
+  const transport = smtpHost
+    ? nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort ?? 587,
+        secure: smtpPort === 465,
+        auth: smtpUser && smtpPass ? { user: smtpUser, pass: smtpPass } : undefined,
+      })
+    : nodemailer.createTransport({
+        service: "gmail",
+        auth: { user, pass },
+      });
+
   await transport.sendMail({ from, to, subject, text, html });
-  return { delivered: true, mode: "gmail" as const };
+  return { delivered: true, mode: smtpHost ? "smtp" as const : "gmail" as const };
 }

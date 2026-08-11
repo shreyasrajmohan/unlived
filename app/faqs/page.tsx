@@ -10,24 +10,24 @@ export const metadata = {
 
 export default function FaqsPage() {
   return (
-    <main className="min-h-screen w-screen overflow-y-auto">
-      <div className="max-w-3xl mx-auto px-6 md:px-10 pt-24 pb-24">
+    <main className="h-screen w-screen overflow-hidden flex items-center">
+      <div className="w-full max-w-4xl mx-auto px-6 md:px-10 py-8">
         <Breadcrumbs items={[{ label: "home", href: "/" }, { label: "faqs" }]} />
-        <header className="mt-8 mb-12">
-          <p className="caps opacity-60 mb-4">questions</p>
-          <h1 className="text-4xl md:text-6xl font-light text-balance">five answers, plainly.</h1>
+        <header className="mt-6 mb-8">
+          <p className="caps opacity-60 mb-3">questions</p>
+          <h1 className="text-3xl md:text-5xl font-light text-balance">five answers, plainly.</h1>
         </header>
 
-        <dl className="space-y-10">
+        <dl className="space-y-4 md:space-y-5">
           {site.faqs.map((f, i) => (
-            <div key={i} className="border-b border-ink/10 pb-6">
-              <dt className="text-xl font-light mb-3">{f.q}</dt>
-              <dd className="opacity-70 leading-relaxed">{f.a}</dd>
+            <div key={i} className="grid gap-2 md:grid-cols-[minmax(12rem,0.8fr)_minmax(0,1.7fr)] md:gap-8 border-b border-ink/10 pb-4">
+              <dt className="text-base md:text-lg font-light leading-snug">{f.q}</dt>
+              <dd className="text-sm md:text-base opacity-70 leading-relaxed">{f.a}</dd>
             </div>
           ))}
         </dl>
 
-        <p className="mt-16 opacity-70">
+        <p className="mt-8 opacity-70">
           still curious?{" "}
           <Link href="/about#contact" className="link-underline">
             ask us anything

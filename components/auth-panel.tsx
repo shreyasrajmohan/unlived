@@ -42,10 +42,22 @@ export function AuthPanel() {
       const r = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ identifier, password: loginPw }),
       });
-      const data = await r.json().catch(() => ({}));
+      let data: any = {};
+      try {
+        data = await r.json();
+      } catch (err) {
+        const txt = await r.text().catch(() => "");
+        console.error("login: non-json response", r.status, r.statusText, txt);
+        if (!r.ok) {
+          setError(`${r.status} ${r.statusText}${txt ? `: ${txt}` : ""}`);
+          return;
+        }
+      }
       if (!r.ok) {
+        console.error("login failed", r.status, r.statusText, data);
         setError(data.error ?? "could not sign in");
         return;
       }
@@ -65,10 +77,22 @@ export function AuthPanel() {
       const r = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ username, email, password: signupPw }),
       });
-      const data = await r.json().catch(() => ({}));
+      let data: any = {};
+      try {
+        data = await r.json();
+      } catch (err) {
+        const txt = await r.text().catch(() => "");
+        console.error("signup: non-json response", r.status, r.statusText, txt);
+        if (!r.ok) {
+          setError(`${r.status} ${r.statusText}${txt ? `: ${txt}` : ""}`);
+          return;
+        }
+      }
       if (!r.ok) {
+        console.error("signup failed", r.status, r.statusText, data);
         setError(data.error ?? "could not create account");
         return;
       }
@@ -84,9 +108,12 @@ export function AuthPanel() {
       const r = await fetch("/api/auth/forgot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ email: forgotEmail }),
       });
       if (!r.ok) {
+        const txt = await r.text().catch(() => "");
+        console.error("forgot password failed", r.status, r.statusText, txt);
         setError("something went wrong, please try again");
         return;
       }

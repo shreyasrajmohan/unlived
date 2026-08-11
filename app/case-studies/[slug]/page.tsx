@@ -21,7 +21,7 @@ export default async function CaseStudy({ params }: Params) {
   const c = site.caseStudies.find((s) => s.slug === slug);
   if (!c) notFound();
   return (
-    <main className="min-h-screen w-screen overflow-y-auto">
+    <main className="h-screen w-screen overflow-y-auto">
       <article className="max-w-3xl mx-auto px-6 md:px-10 pt-24 pb-24">
         <Breadcrumbs
           items={[

@@ -27,10 +27,33 @@ export function Cursor() {
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
+    // Force-hide the system cursor using inline styles to avoid double-cursor.
+    // Preserve text caret for inputs and contenteditable elements.
+    const setInlineCursor = () => {
+      try {
+        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+        document.documentElement.style.cursor = "none";
+        const inputs = document.querySelectorAll("input, textarea, select, [contenteditable]");
+        inputs.forEach((el) => {
+          if (el instanceof HTMLElement) el.style.cursor = "text";
+        });
+      } catch (e) {
+        // best-effort only
+      }
+    };
+    setInlineCursor();
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
+      try {
+        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+        document.documentElement.style.cursor = "";
+        const inputs = document.querySelectorAll("input, textarea, select, [contenteditable]");
+        inputs.forEach((el) => {
+          if (el instanceof HTMLElement) el.style.cursor = "";
+        });
+      } catch (e) {}
       cancelAnimationFrame(raf);
     };
   }, []);

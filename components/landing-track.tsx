@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { site } from "@/lib/site";
 
@@ -12,19 +12,91 @@ import { site } from "@/lib/site";
  */
 export function LandingTrack() {
   const trackRef = useRef<HTMLDivElement>(null);
+  const isDragging = useRef(false);
+  const dragStartX = useRef(0);
+  const dragStartScroll = useRef(0);
+  const [dragging, setDragging] = useState(false);
 
-  /* intercept wheel + touch → translate to horizontal scroll */
+  const isInteractiveTarget = (target: EventTarget | null) => {
+    if (!(target instanceof HTMLElement)) return false;
+    return Boolean(
+      target.closest("a, button, input, textarea, select, label, svg, path")
+    );
+  };
+
+  const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    const el = trackRef.current;
+    if (!el) return;
+    if (Math.abs(event.deltaY) >= Math.abs(event.deltaX)) {
+      el.scrollLeft += event.deltaY;
+      event.preventDefault();
+    }
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const el = trackRef.current;
+    if (!el || isInteractiveTarget(event.target)) return;
+
+    const amount = Math.max(320, Math.round(el.clientWidth * 0.85));
+    const directions: Record<string, number> = {
+      ArrowRight: 1,
+      PageDown: 1,
+      ArrowLeft: -1,
+      PageUp: -1,
+    };
+    const direction = directions[event.key];
+    if (direction) {
+      el.scrollBy({ left: direction * amount, behavior: "smooth" });
+      event.preventDefault();
+    } else if (event.key === "Home") {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+      event.preventDefault();
+    } else if (event.key === "End") {
+      el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+      event.preventDefault();
+    }
+  };
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const el = trackRef.current;
+    if (!el) return;
+    if (event.pointerType !== "mouse" && event.pointerType !== "touch") return;
+    if (isInteractiveTarget(event.target)) return;
+    isDragging.current = true;
+    dragStartX.current = event.clientX;
+    dragStartScroll.current = el.scrollLeft;
+    setDragging(true);
+    el.setPointerCapture?.(event.pointerId);
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const el = trackRef.current;
+    if (!el || !isDragging.current) return;
+    const delta = event.clientX - dragStartX.current;
+    el.scrollLeft = dragStartScroll.current - delta;
+    event.preventDefault();
+  };
+
+  const stopDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const el = trackRef.current;
+    if (!el || !isDragging.current) return;
+    isDragging.current = false;
+    setDragging(false);
+    el.releasePointerCapture?.(event.pointerId);
+  };
+
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        el.scrollLeft += e.deltaY;
-        e.preventDefault();
-      }
+    const onPointerCancel = (event: PointerEvent) => {
+      if (!isDragging.current) return;
+      isDragging.current = false;
+      setDragging(false);
     };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+    el.addEventListener("pointercancel", onPointerCancel);
+    return () => {
+      el.removeEventListener("pointercancel", onPointerCancel);
+    };
   }, []);
 
   /* horizontal parallax tied to scroll position */
@@ -32,7 +104,19 @@ export function LandingTrack() {
   const bgShift = useTransform(scrollXProgress, [0, 1], ["0%", "-12%"]);
 
   return (
-    <div ref={trackRef} className="h-track relative" role="region" aria-label="landing">
+    <div
+      ref={trackRef}
+      className={`h-track relative ${dragging ? "dragging" : ""}`}
+      role="region"
+      aria-label="landing"
+      tabIndex={0}
+      onWheel={onWheel}
+      onKeyDown={onKeyDown}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={stopDrag}
+      onPointerCancel={stopDrag}
+    >
       <motion.div
         className="absolute inset-y-0 left-0 right-0 -z-10"
         style={{ x: bgShift, background: "radial-gradient(circle at 30% 50%, rgba(176,88,56,0.08), transparent 60%)" }}
@@ -190,16 +274,19 @@ function FeaturesPanel() {
 
 function FaqPanel() {
   return (
-    <div>
-      <p className="caps opacity-60 mb-6">questions</p>
-      <h2 className="text-4xl md:text-5xl font-light mb-12 text-balance">
+    <div className="w-full max-h-[82vh] overflow-hidden">
+      <p className="caps opacity-60 mb-4">questions</p>
+      <h2 className="text-3xl md:text-4xl font-light mb-6 text-balance">
         five answers, before you sign up.
       </h2>
-      <dl className="space-y-8">
+      <dl className="space-y-4 md:space-y-5">
         {site.faqs.map((f) => (
-          <div key={f.q} className="grid grid-cols-[1fr_2fr] gap-8 border-b border-ink/10 pb-6">
-            <dt className="text-base opacity-80">{f.q}</dt>
-            <dd className="opacity-70 leading-relaxed">{f.a}</dd>
+          <div
+            key={f.q}
+            className="grid gap-2 md:grid-cols-[minmax(10rem,0.9fr)_minmax(0,1.8fr)] md:gap-6 border-b border-ink/10 pb-4"
+          >
+            <dt className="text-sm md:text-base opacity-80 leading-snug">{f.q}</dt>
+            <dd className="text-sm md:text-[0.95rem] opacity-70 leading-relaxed">{f.a}</dd>
           </div>
         ))}
       </dl>

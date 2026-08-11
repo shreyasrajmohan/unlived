@@ -129,3 +129,55 @@ MIT — see [LICENSE](./LICENSE).
 ## acknowledgements
 
 made by hand in a quiet corner of the internet.
+
+---
+
+## Hosting, domain and GitHub (practical steps)
+
+If you'd like me to finish the deployment for you I can prepare the repo and configs, but I cannot register domains or push to your GitHub account without your credentials. Below are concrete steps you (or I with your consent) can follow to go live.
+
+1) Create the remote GitHub repo
+
+Option A — using the `gh` CLI (fast):
+
+```bash
+# install GitHub CLI and authenticate
+gh auth login
+gh repo create YOUR_USERNAME/unlived --public --source=. --remote=origin
+git push -u origin main
+```
+
+Option B — via GitHub web UI:
+- Create a new repository named `unlived`.
+- Add the remote and push:
+```bash
+git remote add origin git@github.com:YOUR_USERNAME/unlived.git
+git push -u origin main
+```
+
+2) Import to Vercel
+- In Vercel, choose "Import Project" → GitHub → select `unlived`.
+- Add environment variables (see Getting Started). Use `DATABASE_URL` from Neon or Supabase.
+
+3) Domain name
+- Check domain availability on Namecheap or Cloudflare. `unlived.com` may already be registered — if it is, consider variants (`unlived.app`, `getunlived.com`, `unlivedhq.com`).
+- Add your domain in Vercel > Domains and follow DNS instructions.
+
+4) SMTP / password resets
+- Recommended: use SendGrid, Mailgun, or Postmark. Set SMTP credentials in Vercel (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`).
+- If you do not set SMTP, password-reset links will be printed to the server console (safe for testing).
+
+5) Migrations & seed
+- After the first deployment, run:
+```bash
+npm run db:push
+npm run db:seed   # optional
+```
+
+6) Verify
+- Visit your domain, create an account, log in, request a password reset, and confirm emails (or console link).
+
+If you want, I can:
+- Prepare a GitHub Actions workflow (included) and Vercel hints.
+- Walk you through creating the domain and DNS records step-by-step.
+- If you provide a GitHub token or run the `gh` commands locally and grant me access, I can push and open the Vercel import for you.

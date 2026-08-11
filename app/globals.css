@@ -14,9 +14,20 @@
     --muted: 124 112 100;    /* low-contrast text */
   }
 
+  /* dark theme overrides — toggled by adding `dark` class to <html> */
+  html.dark {
+    --ink: 232 233 235;   /* light text */
+    --bone: 20 20 22;     /* page background */
+    --clay: 34 34 36;
+    --moss: 60 64 68;
+    --rust: 200 120 96;
+    --dust: 48 50 52;
+    --muted: 120 120 120;
+  }
+
   html, body {
     height: 100%;
-    overflow: hidden;
+    overflow: auto;
     background: rgb(var(--bone));
     color: rgb(var(--ink));
     font-family: var(--font-serif);
@@ -34,6 +45,23 @@
   @media (pointer: coarse) {
     body { cursor: auto; }
     .cursor-glyph { display: none; }
+  }
+
+  /* prefer the custom cursor everywhere — hide system cursor on common interactive elements
+     but keep text caret for inputs and contenteditable elements for accessibility */
+  a, button, input, textarea, select, label, summary, [role="button"], .btn, .link-underline, .h-track {
+    cursor: none !important;
+  }
+
+  /* ensure text inputs and contenteditable retain text caret */
+  input[type="text"], input[type="email"], input[type="password"], textarea, [contenteditable] {
+    cursor: text !important;
+  }
+
+  /* strong global fallback: hide system cursor on all non-text elements to avoid
+     any browser/element-specific cursor showing (maintains caret for inputs) */
+  body :not(input):not(textarea):not(select):not([contenteditable]) {
+    cursor: none !important;
   }
 
   ::selection {
@@ -62,18 +90,38 @@
   .h-track {
     display: flex;
     height: 100vh;
-    width: max-content;
+    /* This must be the viewport width. `max-content` expands the element to
+       fit every panel, leaving no overflow for scrollLeft to move through. */
+    width: 100vw;
+    max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
-    scroll-snap-type: x mandatory;
+    /* Keep the user's exact resting position instead of pulling them to a panel. */
+    scroll-snap-type: none;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    scroll-behavior: smooth;
     scrollbar-width: none;
+    cursor: none !important;
   }
-  .h-track::-webkit-scrollbar { display: none; }
+  .h-track.dragging {
+    user-select: none;
+    cursor: none !important;
+  }
+  .h-track::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+  .h-track::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
 
   .h-panel {
+    display: inline-flex;
     flex: 0 0 auto;
+    box-sizing: border-box;
+    min-width: 100vw;
     height: 100vh;
-    scroll-snap-align: start;
   }
 
   /* vertical sections inside a horizontal panel */

@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function CaseStudiesIndex() {
   return (
-    <main className="min-h-screen w-screen overflow-y-auto">
+    <main className="h-screen w-screen overflow-y-auto">
       <div className="max-w-4xl mx-auto px-6 md:px-10 pt-24 pb-24">
         <Breadcrumbs items={[{ label: "home", href: "/" }, { label: "case studies" }]} />
         <header className="mt-8 mb-12">
