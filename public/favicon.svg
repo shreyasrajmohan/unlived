@@ -1,4 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#1c1816"/>
-  <path d="M8 8 L8 24 L11 21 L13 26 L15 25 L13 20 L18 20 Z" fill="#f4f0e8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="unlived">
+  <rect width="32" height="32" rx="6" fill="#1c1816" />
+  <circle cx="16" cy="16" r="12" fill="#1c1816" />
+  <g fill="#f4f0e8" transform="translate(0,0)">
+    <!-- stylized lowercase 'u' -->
+    <path d="M10 12
+             C10 10.343 11.343 9 13 9
+             C14.657 9 16 10.343 16 12
+             V18
+             C16 19.657 14.657 21 13 21
+             C11.343 21 10 19.657 10 18
+             V12 Z
+             M19 12
+             C19 10.343 20.343 9 22 9
+             C23.657 9 25 10.343 25 12
+             V18
+             C25 19.657 23.657 21 22 21
+             C20.343 21 19 19.657 19 18
+             V12 Z"
+          opacity="0.0" />
+    <!-- single-column 'u' centered -->
+    <path d="M11 12
+             C11 10.686 12.686 9 14 9
+             C15.314 9 17 10.686 17 12
+             V18
+             C17 19.105 15.881 20 14.5 20
+             C13.119 20 12 19.105 12 18
+             V12 Z"
+          transform="translate(0,0) scale(1) translate(1,0)"/>
+  </g>
 </svg>
